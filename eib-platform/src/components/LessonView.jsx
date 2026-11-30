@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Presentation, UserCheck, MapPin, Clock, ChevronDown, ChevronUp, MessageCircle, FileText, User, ExternalLink, Pencil, CalendarDays, EyeOff, Download, Sparkles, Check, AlertCircle, CalendarClock } from "lucide-react";
-import { COLORS, FONTS, Pill, ModalShell, HeaderButton, Notice, SaveIndicator, Loading, TypeChip, fieldStyle } from "./ui";
+import { COLORS, Pill, ModalShell, HeaderButton, Notice, SaveIndicator, Loading, TypeChip, fieldStyle } from "./ui";
 import { api, useDebouncedSaver } from "@/lib/api";
 import { MENTOR_DEFAULTS, mentorWhere, mentorWhen } from "@/lib/sessionDefaults";
 import { DeliverableInput, DeliverablePreview, ExampleBlock } from "./DeliverableInputs";
@@ -14,14 +14,14 @@ import { isComplete, dueDay, dueState, formatDue } from "@/lib/deliverables";
 // A small coloured tag: red for past due, amber for due today, green for done.
 function DueTag({ tone, icon: Icon, children, wrap }) {
   const look = {
-    past: { color: COLORS.errorText, bg: COLORS.errorBg, border: COLORS.errorBorder },
-    today: { color: COLORS.warnText, bg: COLORS.warnBg, border: COLORS.warnBorder },
-    done: { color: COLORS.successText, bg: COLORS.successBg, border: COLORS.successBorder },
-    plain: { color: COLORS.text2, bg: COLORS.bg, border: COLORS.border },
+    past: { color: COLORS.red, bg: COLORS.redSoft, border: COLORS.redBorder },
+    today: { color: COLORS.amber, bg: COLORS.amberSoft, border: COLORS.amberBorder },
+    done: { color: COLORS.green, bg: COLORS.greenSoft, border: COLORS.greenBorder },
+    plain: { color: COLORS.sub, bg: COLORS.bg, border: COLORS.border },
   }[tone || "plain"];
   return (
-    <span data-due={tone || "plain"} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 600, color: look.color, background: look.bg, border: `1px solid ${look.border}`, padding: "3px 10px", whiteSpace: wrap ? "normal" : "nowrap" }}>
-      {Icon && <Icon size={13} strokeWidth={2} style={{ flexShrink: 0 }} />}
+    <span data-due={tone || "plain"} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 800, color: look.color, background: look.bg, border: `1px solid ${look.border}`, borderRadius: wrap ? 12 : 999, padding: "3px 10px", whiteSpace: wrap ? "normal" : "nowrap" }}>
+      {Icon && <Icon size={13} strokeWidth={2.25} style={{ flexShrink: 0 }} />}
       {children}
     </span>
   );
@@ -32,7 +32,7 @@ function DueTag({ tone, icon: Icon, children, wrap }) {
 function MissingLinkModal({ eyebrow, lesson, what, onClose }) {
   return (
     <ModalShell eyebrow={`${eyebrow} · ${what}`} title={lesson.title} onClose={onClose} maxWidth={520}>
-      <div style={{ fontSize: 15, color: COLORS.text2, lineHeight: 1.6 }}>No {what.toLowerCase()} link has been added for this lesson yet. It is set in the Lesson Editor.</div>
+      <div style={{ fontSize: 15, color: COLORS.sub, lineHeight: 1.6 }}>No {what.toLowerCase()} link has been added for this lesson yet. It is set in the Lesson Editor.</div>
     </ModalShell>
   );
 }
@@ -60,7 +60,7 @@ function resourceView(link, file) {
 function ResourceModal({ eyebrow, lesson, what, link, file, onClose }) {
   const v = resourceView(link, file);
   const [failed, setFailed] = useState(false);
-  const frame = { width: "100%", height: "72vh", border: `1px solid ${COLORS.border}`, background: COLORS.bg, display: "block" };
+  const frame = { width: "100%", height: "72vh", border: `1px solid ${COLORS.border}`, borderRadius: 12, background: "#f7f8fb", display: "block" };
   return (
     <ModalShell
       eyebrow={`${eyebrow} · ${what}`}
@@ -76,16 +76,16 @@ function ResourceModal({ eyebrow, lesson, what, link, file, onClose }) {
     >
       {v.kind === "pdf" && !failed && <PdfReader src={v.src} onError={() => setFailed(true)} loadingText={`Loading the ${what.toLowerCase()}…`} />}
       {v.kind === "office" && !failed && <OfficeReader src={v.src} kind={v.office} onError={() => setFailed(true)} loadingText={`Loading the ${what.toLowerCase()}…`} />}
-      {["pdf", "office"].includes(v.kind) && failed && <div style={{ fontSize: 15, color: COLORS.text2, lineHeight: 1.6 }}>The preview could not load. Use the Download button to open the file instead.</div>}
+      {["pdf", "office"].includes(v.kind) && failed && <div style={{ fontSize: 15, color: COLORS.sub, lineHeight: 1.6 }}>The preview could not load. Use the Download button to open the file instead.</div>}
       {v.kind === "file" && (
-        <div style={{ fontSize: 15, color: COLORS.text2, lineHeight: 1.6 }}>
-          <strong style={{ color: COLORS.ink }}>{v.name || "This file"}</strong> is in a format that cannot be previewed here. Use the Download button to open it. (PDF, PowerPoint .pptx and Word .docx files show a preview.)
+        <div style={{ fontSize: 15, color: COLORS.sub, lineHeight: 1.6 }}>
+          <strong style={{ color: COLORS.text }}>{v.name || "This file"}</strong> is in a format that cannot be previewed here. Use the Download button to open it. (PDF, PowerPoint .pptx and Word .docx files show a preview.)
         </div>
       )}
       {v.kind === "frame" && (
         <>
           <iframe src={v.src} title={`${what}: ${lesson.title}`} style={frame} allow="fullscreen" allowFullScreen />
-          <div style={{ fontSize: 12.5, color: COLORS.muted, marginTop: 8 }}>If the preview stays blank, the site it comes from does not allow previews. Use "Open in new tab".</div>
+          <div style={{ fontSize: 12.5, color: COLORS.faint, marginTop: 8 }}>If the preview stays blank, the site it comes from does not allow previews. Use "Open in new tab".</div>
         </>
       )}
     </ModalShell>
@@ -102,24 +102,24 @@ function MentorInfoModal({ eyebrow, mentors, onClose }) {
   return (
     <ModalShell eyebrow={`${eyebrow} · ${list.length > 1 ? "Mentors" : "Mentor"}`} title={title} onClose={onClose} maxWidth={560}>
       {list.length === 0 ? (
-        <div style={{ fontSize: 15, color: COLORS.text2 }}>This lesson doesn't have a mentor assigned yet.</div>
+        <div style={{ fontSize: 15, color: COLORS.sub }}>This lesson doesn't have a mentor assigned yet.</div>
       ) : (
         list.map((mentor, i) => (
           <div key={mentor.id || i} style={i ? { borderTop: `1px solid ${COLORS.border}`, marginTop: 24, paddingTop: 24 } : undefined}>
-            {list.length > 1 && <div style={{ fontSize: 18, fontWeight: 600, color: COLORS.ink, marginBottom: 4 }}>{mentor.name}</div>}
-            {mentor.role && <div style={{ fontSize: 15.5, color: COLORS.text2, fontWeight: 600, marginBottom: 22 }}>{mentor.role}</div>}
-            <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.warnBg, border: `1px solid ${COLORS.warnBorder}`, padding: "14px 16px", marginBottom: 22 }}>
-              <MessageCircle size={17} color={COLORS.warnText} strokeWidth={2} />
+            {list.length > 1 && <div style={{ fontSize: 18, fontWeight: 900, color: COLORS.text, marginBottom: 4 }}>{mentor.name}</div>}
+            {mentor.role && <div style={{ fontSize: 15.5, color: COLORS.sub, fontWeight: 600, marginBottom: 22 }}>{mentor.role}</div>}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, background: COLORS.amberSoft, border: `1px solid ${COLORS.amberBorder}`, borderRadius: 12, padding: "14px 16px", marginBottom: 22 }}>
+              <MessageCircle size={17} color={COLORS.amber} strokeWidth={2.25} />
               <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.warnText, letterSpacing: 0.4 }}>Preferred contact</div>
-                <div style={{ fontSize: 15, color: COLORS.ink, fontWeight: 600 }}>{mentor.contactMethod || "Not specified"}</div>
+                <div style={{ fontSize: 12, fontWeight: 800, color: COLORS.amber, letterSpacing: 0.4 }}>Preferred contact</div>
+                <div style={{ fontSize: 15, color: COLORS.text, fontWeight: 700 }}>{mentor.contactMethod || "Not specified"}</div>
               </div>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: COLORS.ink, letterSpacing: 0.5, marginBottom: 10 }}>
-              <User size={16} color={COLORS.ink} strokeWidth={2} />
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 800, color: COLORS.text, letterSpacing: 0.5, marginBottom: 10 }}>
+              <User size={16} color={COLORS.indigo} strokeWidth={2.25} />
               Bio
             </div>
-            <div style={{ background: COLORS.bg, border: `1px solid ${COLORS.border}`, padding: "16px 18px", fontSize: 15, color: COLORS.ink, lineHeight: 1.6 }}>
+            <div style={{ background: "#f7f8fb", border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: "16px 18px", fontSize: 15, color: COLORS.text, lineHeight: 1.6 }}>
               {mentor.bio || "No bio added yet."}
             </div>
           </div>
@@ -139,11 +139,11 @@ function DeliverableAccordion({ item, mode, submission, onChangePayload, due, du
 
 
   return (
-    <div style={{ border: `1px solid ${open ? COLORS.ink : COLORS.border2}`, overflow: "hidden" }}>
-      <button type="button" onClick={() => setOpen(!open)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, padding: "18px 22px", background: open ? COLORS.bg : COLORS.surface, border: "none", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}>
+    <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 16, overflow: "hidden" }}>
+      <button type="button" onClick={() => setOpen(!open)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, padding: "18px 22px", background: "#fff", border: "none", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}>
         <div style={{ flex: "1 1 240px", minWidth: 0 }}>
           <TypeChip type={item.type} points={item.points} />
-          <div style={{ fontSize: 17, fontWeight: 600, color: COLORS.ink }}>{item.title}</div>
+          <div style={{ fontSize: 17, fontWeight: 800, color: COLORS.text }}>{item.title}</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexShrink: 0, marginLeft: "auto" }}>
           {mode === "student" && done && <DueTag tone="done" icon={Check}>{hasGrade ? "Done" : "Done · awaiting grade"}</DueTag>}
@@ -151,17 +151,17 @@ function DeliverableAccordion({ item, mode, submission, onChangePayload, due, du
           {mode === "student" && !done && dueStatus === "today" && <DueTag tone="today" icon={AlertCircle}>Due today</DueTag>}
           {mode === "student" && !done && dueStatus === "upcoming" && <DueTag>Due {formatDue(due, { short: true })}</DueTag>}
           {mode === "student" && (
-            <span style={{ fontSize: 14.5, fontWeight: 600, color: hasGrade ? COLORS.successText : COLORS.muted, background: hasGrade ? COLORS.successBg : COLORS.bg, border: `1px solid ${hasGrade ? COLORS.successBorder : COLORS.border}`, padding: "4px 14px", minWidth: 30, textAlign: "center", whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: 14.5, fontWeight: 800, color: hasGrade ? COLORS.indigo : COLORS.faint, background: hasGrade ? COLORS.indigoSoft : "#f1f3f7", borderRadius: 999, padding: "4px 14px", minWidth: 30, textAlign: "center", whiteSpace: "nowrap" }}>
               {hasGrade ? `${grade}${item.points != null ? ` / ${item.points}` : ""}` : "—"}
             </span>
           )}
-          {open ? <ChevronUp size={18} color={COLORS.text2} /> : <ChevronDown size={18} color={COLORS.text2} />}
+          {open ? <ChevronUp size={18} color={COLORS.sub} /> : <ChevronDown size={18} color={COLORS.sub} />}
         </div>
       </button>
 
       {open && (
         <div style={{ padding: "0 22px 22px", display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 16, fontSize: 14.5, color: COLORS.text2, lineHeight: 1.55 }}>{item.instructions}</div>
+          <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 16, fontSize: 14.5, color: COLORS.sub, lineHeight: 1.55 }}>{item.instructions}</div>
 
           {mode === "leader" ? (
             <>
@@ -172,8 +172,8 @@ function DeliverableAccordion({ item, mode, submission, onChangePayload, due, du
             <>
               <DeliverableInput item={item} payload={submission?.payload} onChange={onChangePayload} />
               <div>
-                <span className="eib-label" style={{ fontWeight: 600 }}>Feedback</span>
-                <div style={{ marginTop: 8, background: COLORS.bg, border: `1px solid ${COLORS.border}`, padding: "14px 16px", fontSize: 14.5, color: submission?.feedback ? COLORS.ink : COLORS.muted, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.faint, letterSpacing: 0.4 }}>Feedback</span>
+                <div style={{ marginTop: 8, background: "#f7f8fb", border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: "14px 16px", fontSize: 14.5, color: submission?.feedback ? COLORS.text : COLORS.faint, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
                   {submission?.feedback || "No feedback yet."}
                 </div>
               </div>
@@ -192,24 +192,24 @@ function Logistics({ lesson, editable, onChange, showMentor }) {
   if (!editable || !editing) {
     return (
       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 22, marginTop: 20, paddingTop: 20, borderTop: `1px solid ${COLORS.border}` }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.text2, fontSize: 15, fontWeight: 600 }}>
-          <MapPin size={17} color={COLORS.ink} strokeWidth={2} />
+        <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.sub, fontSize: 15, fontWeight: 600 }}>
+          <MapPin size={17} color={COLORS.indigo} strokeWidth={2.25} />
           {lesson.room || "Room TBD"}
         </div>
         {lesson.date && (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.text2, fontSize: 15, fontWeight: 600 }}>
-            <CalendarDays size={17} color={COLORS.ink} strokeWidth={2} />
+          <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.sub, fontSize: 15, fontWeight: 600 }}>
+            <CalendarDays size={17} color={COLORS.indigo} strokeWidth={2.25} />
             {lesson.date}
           </div>
         )}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.text2, fontSize: 15, fontWeight: 600 }}>
-          <Clock size={17} color={COLORS.ink} strokeWidth={2} />
+        <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.sub, fontSize: 15, fontWeight: 600 }}>
+          <Clock size={17} color={COLORS.indigo} strokeWidth={2.25} />
           {lesson.startTime || "TBD"}
           {lesson.endTime ? ` – ${lesson.endTime}` : ""}
         </div>
         {showMentor && (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.text2, fontSize: 13.5, fontWeight: 600, background: COLORS.warnBg, border: `1px solid ${COLORS.warnBorder}`, padding: "4px 12px" }}>
-            <UserCheck size={14} color={COLORS.warnText} strokeWidth={2} />
+          <div style={{ display: "flex", alignItems: "center", gap: 8, color: COLORS.sub, fontSize: 13.5, fontWeight: 600, background: COLORS.amberSoft, border: `1px solid ${COLORS.amberBorder}`, borderRadius: 999, padding: "4px 12px" }}>
+            <UserCheck size={14} color={COLORS.amber} strokeWidth={2.25} />
             Mentor arrival · {mentorWhere(lesson)} · {mentorWhen(lesson)}
           </div>
         )}
@@ -217,7 +217,7 @@ function Logistics({ lesson, editable, onChange, showMentor }) {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto", border: `1px solid ${COLORS.border}`, background: COLORS.surface, color: COLORS.ink, fontWeight: 600, fontSize: 13, padding: "6px 12px", cursor: "pointer" }}
+            style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto", border: `1px solid ${COLORS.border}`, background: "#fff", color: COLORS.indigo, fontWeight: 800, fontSize: 13, borderRadius: 999, padding: "6px 12px", cursor: "pointer" }}
           >
             <Pencil size={13} /> Edit location & time
           </button>
@@ -226,8 +226,8 @@ function Logistics({ lesson, editable, onChange, showMentor }) {
     );
   }
 
-  const small = { ...fieldStyle, padding: "9px 12px", fontSize: 14 };
-  const label = { fontSize: 11.5, fontWeight: 600, color: COLORS.muted, textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 6 };
+  const small = { ...fieldStyle, padding: "9px 12px", fontSize: 14, borderRadius: 10 };
+  const label = { fontSize: 11.5, fontWeight: 800, color: COLORS.faint, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 };
   return (
     <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px solid ${COLORS.border}` }}>
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1fr 1fr auto", gap: 12, alignItems: "end" }}>
@@ -247,15 +247,15 @@ function Logistics({ lesson, editable, onChange, showMentor }) {
           <div style={label}>End</div>
           <input value={lesson.endTime} onChange={(e) => onChange({ endTime: e.target.value })} placeholder="4:15 PM" style={small} />
         </div>
-        <button type="button" onClick={() => setEditing(false)} style={{ border: "none", background: COLORS.action, color: COLORS.white, fontWeight: 600, fontSize: 13.5, padding: "10px 16px", cursor: "pointer" }}>
+        <button type="button" onClick={() => setEditing(false)} style={{ border: "none", background: COLORS.indigo, color: "#fff", fontWeight: 800, fontSize: 13.5, borderRadius: 10, padding: "10px 16px", cursor: "pointer" }}>
           Done
         </button>
       </div>
-      <div style={{ fontSize: 12.5, color: COLORS.muted, marginTop: 8 }}>Saves as you type. This is what students see; the date is shared with the mentor side.</div>
+      <div style={{ fontSize: 12.5, color: COLORS.faint, marginTop: 8 }}>Saves as you type. This is what students see; the date is shared with the mentor side.</div>
       {showMentor && (
-        <div style={{ marginTop: 16, background: COLORS.warnBg, border: `1px solid ${COLORS.warnBorder}`, padding: "12px 14px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 600, color: COLORS.warnText, textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 8 }}>
-            <UserCheck size={13} strokeWidth={2} /> Mentor arrival
+        <div style={{ marginTop: 16, background: COLORS.amberSoft, border: `1px solid ${COLORS.amberBorder}`, borderRadius: 12, padding: "12px 14px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 800, color: COLORS.amber, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
+            <UserCheck size={13} strokeWidth={2.5} /> Mentor arrival
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 12, alignItems: "end" }}>
             <div>
@@ -271,7 +271,7 @@ function Logistics({ lesson, editable, onChange, showMentor }) {
               <input value={lesson.mentorEndTime || ""} onChange={(e) => onChange({ mentorEndTime: e.target.value })} placeholder={MENTOR_DEFAULTS.mentorEndTime} style={small} />
             </div>
           </div>
-          <div style={{ fontSize: 12.5, color: COLORS.text2, marginTop: 8 }}>What the Mentor CRM shows for this session. Blank means {MENTOR_DEFAULTS.mentorLocation}, {MENTOR_DEFAULTS.mentorStartTime} to {MENTOR_DEFAULTS.mentorEndTime}.</div>
+          <div style={{ fontSize: 12.5, color: COLORS.sub, marginTop: 8 }}>What the Mentor CRM shows for this session. Blank means {MENTOR_DEFAULTS.mentorLocation}, {MENTOR_DEFAULTS.mentorStartTime} to {MENTOR_DEFAULTS.mentorEndTime}.</div>
         </div>
       )}
     </div>
@@ -290,17 +290,17 @@ function LessonCard({ lesson, mode, submissions, onChangePayload, onChangeLogist
   const dueNow = unfinished > 0 && dueStatus === "today";
 
   return (
-    <div id={`lesson-${lesson.id}`} style={{ background: COLORS.surface, padding: "34px 36px 36px", border: `1px solid ${COLORS.border}`, scrollMarginTop: 84 }}>
+    <div id={`lesson-${lesson.id}`} style={{ background: COLORS.card, borderRadius: 22, padding: "34px 36px 36px", boxShadow: "0 1px 3px rgba(15,23,42,0.05)", scrollMarginTop: 84 }}>
       <div style={{ display: "flex", gap: 20 }}>
-        <div style={{ width: 54, height: 54, background: COLORS.ink, color: COLORS.white, fontWeight: 600, fontSize: 24, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: 54, height: 54, borderRadius: 14, background: COLORS.indigoSoft, color: COLORS.indigo, fontWeight: 800, fontSize: 24, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           {lesson.number}
         </div>
         <div style={{ flex: 1 }}>
-          <div className="eib-label" style={{ fontWeight: 600, marginBottom: 4 }}>{lesson.chapterLabel}</div>
-          <div style={{ fontFamily: FONTS.serif, fontSize: 32, fontWeight: 600, color: COLORS.ink }}>{lesson.title}</div>
+          <div style={{ fontSize: 14, fontWeight: 800, color: COLORS.indigo, marginBottom: 4 }}>{lesson.chapterLabel}</div>
+          <div style={{ fontSize: 27, fontWeight: 800, color: COLORS.text }}>{lesson.title}</div>
         </div>
         {superAdmin && !lesson.studentVisible && (
-          <div title="Students and student leaders cannot see this lesson yet. Publish it from the Lesson Editor." style={{ display: "flex", alignItems: "center", gap: 6, alignSelf: "flex-start", fontSize: 12.5, fontWeight: 600, color: COLORS.text2, background: COLORS.bg, border: `1px solid ${COLORS.border}`, padding: "5px 11px", whiteSpace: "nowrap" }}>
+          <div title="Students and student leaders cannot see this lesson yet. Publish it from the Lesson Editor." style={{ display: "flex", alignItems: "center", gap: 6, alignSelf: "flex-start", fontSize: 12.5, fontWeight: 800, color: COLORS.sub, background: "#f1f3f7", border: `1px solid ${COLORS.border}`, borderRadius: 999, padding: "5px 11px", whiteSpace: "nowrap" }}>
             <EyeOff size={13} /> Draft · hidden from students
           </div>
         )}
@@ -316,13 +316,13 @@ function LessonCard({ lesson, mode, submissions, onChangePayload, onChangeLogist
 
       <div style={{ marginTop: 28 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px 16px", flexWrap: "wrap", marginBottom: 16 }}>
-          <div className="eib-eyebrow">Deliverables</div>
+          <div style={{ fontSize: 13, fontWeight: 800, color: COLORS.indigo, letterSpacing: 0.5 }}>Deliverables</div>
           {lesson.deliverables.length > 0 && due && (
             <DueTag wrap tone={late ? "past" : dueNow ? "today" : mode === "student" && unfinished === 0 ? "done" : "plain"} icon={mode === "student" && unfinished === 0 ? Check : CalendarClock}>
               {late ? `Past due: was due ${formatDue(due)}` : dueNow ? `Due today, ${formatDue(due)}` : mode === "student" && unfinished === 0 ? `All done · due ${formatDue(due)}` : `Due ${formatDue(due)}`}
             </DueTag>
           )}
-          {lesson.deliverables.length > 0 && !due && mode === "leader" && <span style={{ fontSize: 13, color: COLORS.muted }}>No due date yet: it is the Thursday after the lesson's date.</span>}
+          {lesson.deliverables.length > 0 && !due && mode === "leader" && <span style={{ fontSize: 13, color: COLORS.faint }}>No due date yet: it is the Thursday after the lesson's date.</span>}
         </div>
         {(late || dueNow) && (
           <Notice tone={late ? "error" : "amber"} lead={late ? `${unfinished} of these ${unfinished === 1 ? "is" : "are"} past due.` : `${unfinished} of these ${unfinished === 1 ? "is" : "are"} due today.`}>
@@ -330,7 +330,7 @@ function LessonCard({ lesson, mode, submissions, onChangePayload, onChangeLogist
           </Notice>
         )}
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {lesson.deliverables.length === 0 && <div style={{ fontSize: 14, color: COLORS.muted, fontStyle: "italic" }}>No deliverables for this lesson.</div>}
+          {lesson.deliverables.length === 0 && <div style={{ fontSize: 14, color: COLORS.faint, fontStyle: "italic" }}>No deliverables for this lesson.</div>}
           {lesson.deliverables.map((d) => (
             <DeliverableAccordion key={d.id} item={d} mode={mode} submission={submissions[`${lesson.id}:${d.id}`]} onChangePayload={(payload) => onChangePayload(lesson.id, d.id, payload)} due={due} dueStatus={dueStatus} />
           ))}
@@ -435,7 +435,7 @@ export default function LessonView({ user }) {
     <div style={{ background: COLORS.bg, minHeight: "100%" }}>
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "36px 24px 110px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 22 }}>
-          <span style={{ fontFamily: FONTS.serif, fontSize: 36, fontWeight: 600, color: COLORS.ink }}>Lessons</span>
+          <span style={{ fontSize: 30, fontWeight: 800, color: COLORS.text }}>Lessons</span>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <SaveIndicator status={saver.status} />
           </div>
@@ -447,7 +447,7 @@ export default function LessonView({ user }) {
         {!data ? (
           <Loading />
         ) : lessons.length === 0 ? (
-          <div style={{ fontSize: 15, color: COLORS.muted }}>No lessons have been published yet.</div>
+          <div style={{ fontSize: 15, color: COLORS.faint }}>No lessons have been published yet.</div>
         ) : (
           <LessonLayout lessons={lessons} flags={mode === "student" ? Object.fromEntries(lessons.map((l) => {
             const state = dueState(dueDay(l));
@@ -465,7 +465,7 @@ export default function LessonView({ user }) {
           type="button"
           data-aida-float
           onClick={() => openAida(lessonInView())}
-          style={{ position: "fixed", right: "max(20px, env(safe-area-inset-right))", bottom: "max(20px, env(safe-area-inset-bottom))", zIndex: 55, display: "flex", alignItems: "center", gap: 10, minHeight: 56, padding: "0 24px", background: COLORS.action, color: COLORS.white, border: `2px solid ${COLORS.white}`, outline: `1px solid ${COLORS.action}`, fontSize: 16, fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }}
+          style={{ position: "fixed", right: "max(20px, env(safe-area-inset-right))", bottom: "max(20px, env(safe-area-inset-bottom))", zIndex: 55, display: "flex", alignItems: "center", gap: 10, minHeight: 56, padding: "0 24px", background: COLORS.indigo, color: "#fff", border: "none", borderRadius: 999, boxShadow: "0 10px 30px -12px rgba(79,70,229,0.6)", fontSize: 16, fontWeight: 800, fontFamily: "inherit", cursor: "pointer" }}
         >
           <Sparkles size={20} strokeWidth={2} /> Ask AIDA
         </button>
@@ -532,20 +532,21 @@ function LessonLayout({ lessons, children, flags = {} }) {
           gap: 10,
           width: narrow ? "auto" : "100%",
           textAlign: "left",
-          border: `1px solid ${active ? COLORS.ink : "transparent"}`,
-          background: active ? COLORS.ink : "transparent",
-          color: active ? COLORS.white : COLORS.text2,
+          border: `1px solid ${active ? COLORS.indigoBorder : "transparent"}`,
+          background: active ? COLORS.indigoSoft : "transparent",
+          color: active ? COLORS.indigo : COLORS.sub,
+          borderRadius: 12,
           padding: narrow ? "8px 12px 8px 8px" : "9px 10px",
           cursor: "pointer",
           fontFamily: "inherit",
           flexShrink: 0,
         }}
       >
-        <span style={{ width: 28, height: 28, background: COLORS.white, border: `1px solid ${active ? COLORS.white : COLORS.border2}`, color: COLORS.ink, fontWeight: 600, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <span style={{ width: 28, height: 28, borderRadius: 8, background: active ? COLORS.indigo : "#fff", border: `1px solid ${active ? COLORS.indigo : COLORS.border}`, color: active ? "#fff" : COLORS.text, fontWeight: 800, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           {l.number}
         </span>
-        <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600, whiteSpace: narrow ? "nowrap" : "normal", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.3 }}>{l.title}</span>
-        {flags[l.id] && <span title={flags[l.id] === "past" ? "Past due" : "Due today"} aria-label={flags[l.id] === "past" ? "Past due" : "Due today"} style={{ width: 10, height: 10, flexShrink: 0, background: flags[l.id] === "past" ? COLORS.errorIcon : COLORS.warnIcon, border: `1px solid ${COLORS.white}` }} />}
+        <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, whiteSpace: narrow ? "nowrap" : "normal", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.3 }}>{l.title}</span>
+        {flags[l.id] && <span title={flags[l.id] === "past" ? "Past due" : "Due today"} aria-label={flags[l.id] === "past" ? "Past due" : "Due today"} style={{ width: 10, height: 10, borderRadius: "50%", flexShrink: 0, background: flags[l.id] === "past" ? COLORS.red : COLORS.amber }} />}
       </button>
     );
   };
@@ -562,7 +563,7 @@ function LessonLayout({ lessons, children, flags = {} }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "230px minmax(0, 1fr)", gap: 28, alignItems: "start" }}>
       <nav aria-label="Jump to lesson" style={{ position: "sticky", top: 84, display: "flex", flexDirection: "column", gap: 4 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 600, color: COLORS.muted, textTransform: "uppercase", letterSpacing: "0.12em", padding: "0 10px", marginBottom: 6 }}>Jump to</div>
+        <div style={{ fontSize: 11.5, fontWeight: 800, color: COLORS.faint, textTransform: "uppercase", letterSpacing: 0.6, padding: "0 10px", marginBottom: 6 }}>Jump to</div>
         {lessons.map(item)}
       </nav>
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>{children}</div>

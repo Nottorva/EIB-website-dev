@@ -96,7 +96,7 @@ export default function AidaPanel({ lesson, lessons = [], submissions = {}, onCh
   // the reply box without having to ask AIDA for it.
   const catalog = lessons.map((l) => ({ id: l.id, label: l.chapterLabel || `Lesson ${l.number}`, title: l.title, items: l.deliverables.map((d, i) => ({ id: d.id, label: `${l.number}${String.fromCharCode(65 + i)}`, title: d.title })) }));
 
-  const barButton = { display: "flex", alignItems: "center", gap: 8, minHeight: 40, border: "1px solid rgba(255,255,255,0.5)", background: "transparent", color: COLORS.white, padding: "0 14px", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0 };
+  const barButton = { display: "flex", alignItems: "center", gap: 8, minHeight: 40, border: `1px solid ${COLORS.border}`, background: "#fff", color: COLORS.sub, borderRadius: 10, padding: "0 14px", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0 };
 
   return (
     <div
@@ -106,14 +106,16 @@ export default function AidaPanel({ lesson, lessons = [], submissions = {}, onCh
       data-aida-screen
       style={{ position: "fixed", inset: 0, zIndex: 200, background: COLORS.bg, display: "flex", flexDirection: "column", "--aida-text-size": "16px", "--aida-input-size": "16px" }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 20px", background: COLORS.ink, borderBottom: `2px solid ${COLORS.accent}`, flexShrink: 0 }}>
-        <button type="button" onClick={onClose} style={{ ...barButton, background: COLORS.white, borderColor: COLORS.white, color: COLORS.ink }}>
-          <ArrowLeft size={17} strokeWidth={2} /> Back to lessons
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", background: "#fff", borderBottom: `1px solid ${COLORS.border}`, flexShrink: 0 }}>
+        <button type="button" onClick={onClose} style={{ ...barButton, background: COLORS.indigoSoft, borderColor: COLORS.indigoBorder, color: COLORS.indigo, fontWeight: 800 }}>
+          <ArrowLeft size={17} strokeWidth={2.25} /> Back to lessons
         </button>
-        <Sparkles size={20} color={COLORS.white} style={{ flexShrink: 0 }} />
+        <div style={{ width: 36, height: 36, borderRadius: 10, background: COLORS.indigoSoft, color: COLORS.indigo, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Sparkles size={18} />
+        </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 17, fontWeight: 600, color: COLORS.white, lineHeight: 1.25 }}>AIDA</div>
-          <div style={{ fontSize: 13, color: "rgba(255,255,255,0.74)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Lesson {lesson.number}: {lesson.title}</div>
+          <div style={{ fontSize: 16.5, fontWeight: 800, color: COLORS.text, lineHeight: 1.25 }}>AIDA</div>
+          <div style={{ fontSize: 13, color: COLORS.faint, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Lesson {lesson.number}: {lesson.title}</div>
         </div>
         {messages?.length > 0 && (
           <button type="button" onClick={newChat} title="Start a new chat" style={barButton}>
@@ -121,7 +123,7 @@ export default function AidaPanel({ lesson, lessons = [], submissions = {}, onCh
           </button>
         )}
       </div>
-      <div style={{ fontSize: 12.5, color: COLORS.muted, padding: "8px 20px", borderBottom: `1px solid ${COLORS.border}`, background: COLORS.surface, lineHeight: 1.45, textAlign: "center", flexShrink: 0 }}>
+      <div style={{ fontSize: 12.5, color: COLORS.faint, padding: "8px 20px", borderBottom: `1px solid ${COLORS.border}`, background: "#fff", lineHeight: 1.45, textAlign: "center", flexShrink: 0 }}>
         AIDA is an AI. It reads your EIB deliverables, asks you for what it needs, and writes drafts from your answers. Check every draft: the venture is yours. Chats are saved and EIB staff may review them. Don't share personal details.
       </div>
       {error ? (

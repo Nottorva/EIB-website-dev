@@ -17,13 +17,13 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function DueChip({ kind, children }) {
   const look = kind === "past"
-    ? { color: COLORS.errorText, bg: COLORS.errorBg, border: COLORS.errorBorder }
+    ? { color: COLORS.red, bg: COLORS.redSoft, border: COLORS.redBorder }
     : kind === "today"
-      ? { color: COLORS.warnText, bg: COLORS.warnBg, border: COLORS.warnBorder }
+      ? { color: COLORS.amber, bg: COLORS.amberSoft, border: COLORS.amberBorder }
       : kind === "done"
-        ? { color: COLORS.successText, bg: COLORS.successBg, border: COLORS.successBorder }
-        : { color: COLORS.text2, bg: COLORS.bg, border: COLORS.border };
-  return <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 600, color: look.color, background: look.bg, border: `1px solid ${look.border}`, padding: "3px 10px", whiteSpace: "nowrap" }}>{children}</span>;
+        ? { color: COLORS.green, bg: COLORS.greenSoft, border: COLORS.greenBorder }
+        : { color: COLORS.sub, bg: COLORS.bg, border: COLORS.border };
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 800, color: look.color, background: look.bg, border: `1px solid ${look.border}`, borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap" }}>{children}</span>;
 }
 
 export default function RemindersTab() {
@@ -79,13 +79,13 @@ export default function RemindersTab() {
       )}
 
       <Section eyebrow="Due dates" title="Deliverable reminders">
-        <p style={{ fontSize: 15, color: COLORS.text2, lineHeight: 1.6, margin: "0 0 20px", maxWidth: "68ch" }}>
+        <p style={{ fontSize: 15, color: COLORS.sub, lineHeight: 1.6, margin: "0 0 20px", maxWidth: "68ch" }}>
           Every lesson's deliverables are due on the Thursday after the lesson, using the lesson's date. A lesson with no date has no due date. Students see the due date, and what is past due, on their Lessons page. The email only goes to a student who still has an empty field in a deliverable after its Thursday has passed.
         </p>
         <FieldLabel>Automatic emails</FieldLabel>
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <SegmentedTabs value={data.enabled ? "on" : "off"} onChange={(id) => !busy && setEnabled(id)} options={[{ id: "off", label: "Off" }, { id: "on", label: "On" }]} style={{ width: 200 }} />
-          <span style={{ fontSize: 14, color: COLORS.text2, flex: "1 1 300px", lineHeight: 1.55 }}>
+          <span style={{ fontSize: 14, color: COLORS.sub, flex: "1 1 300px", lineHeight: 1.55 }}>
             {data.enabled
               ? `On. The morning after each Thursday due date, a student who has not finished that chapter gets one email listing everything of theirs that is past due. A chapter never sets off a second email. ${data.classStarted ? `The next morning run would email ${plural(data.nextAutomatic, "student")} as things stand.` : "Nothing is sent while the class is on hold."}`
               : "Off. Nothing is sent unless you press the Send button below."}
@@ -103,14 +103,14 @@ export default function RemindersTab() {
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
                   <Avatar name={s.name} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: COLORS.ink }}>{s.name}</div>
-                    <div style={{ fontSize: 13, color: COLORS.muted, marginBottom: 8 }}>{s.email}</div>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: COLORS.text }}>{s.name}</div>
+                    <div style={{ fontSize: 13, color: COLORS.faint, marginBottom: 8 }}>{s.email}</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {s.items.map((it) => (
-                        <div key={it.short} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 14, color: COLORS.text2 }}>
+                        <div key={it.short} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 14, color: COLORS.sub }}>
                           <DueChip kind="past">Past due</DueChip>
-                          <span><strong style={{ color: COLORS.ink, fontWeight: 600 }}>{it.short}</strong> {it.title}</span>
-                          <span style={{ color: COLORS.muted, fontSize: 13 }}>{it.chapter} · was due {formatDue(it.due)}</span>
+                          <span><strong style={{ color: COLORS.text, fontWeight: 800 }}>{it.short}</strong> {it.title}</span>
+                          <span style={{ color: COLORS.faint, fontSize: 13 }}>{it.chapter} · was due {formatDue(it.due)}</span>
                         </div>
                       ))}
                     </div>
@@ -127,11 +127,11 @@ export default function RemindersTab() {
 
       <Section eyebrow="The email" title={data.sample.example ? "What a student would get" : `What ${data.students[0].name} would get`}>
         <FieldLabel>Subject</FieldLabel>
-        <div style={{ fontSize: 15, fontWeight: 600, color: COLORS.ink, marginBottom: 16 }}>{data.sample.subject}</div>
+        <div style={{ fontSize: 15, fontWeight: 800, color: COLORS.text, marginBottom: 16 }}>{data.sample.subject}</div>
         <FieldLabel>Message</FieldLabel>
-        <div style={{ display: "flex", gap: 12, alignItems: "flex-start", background: COLORS.bg, border: `1px solid ${COLORS.border}`, padding: "18px 20px" }}>
-          <Mail size={18} color={COLORS.muted} style={{ flexShrink: 0, marginTop: 3 }} />
-          <div style={{ fontSize: 15, color: COLORS.ink, lineHeight: 1.6, whiteSpace: "pre-wrap", minWidth: 0, overflowWrap: "anywhere" }}>{data.sample.text}</div>
+        <div style={{ display: "flex", gap: 12, alignItems: "flex-start", background: COLORS.bg, border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: "18px 20px" }}>
+          <Mail size={18} color={COLORS.faint} style={{ flexShrink: 0, marginTop: 3 }} />
+          <div style={{ fontSize: 15, color: COLORS.text, lineHeight: 1.6, whiteSpace: "pre-wrap", minWidth: 0, overflowWrap: "anywhere" }}>{data.sample.text}</div>
         </div>
       </Section>
 
@@ -139,8 +139,8 @@ export default function RemindersTab() {
         <Section eyebrow="History" title="Recent reminders">
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {data.recent.map((r, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, color: COLORS.text2, borderBottom: `1px solid ${COLORS.border}`, padding: "6px 0" }}>
-                <span style={{ color: COLORS.ink, fontWeight: 500 }}>{r.name}</span>
+              <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, color: COLORS.sub, borderBottom: `1px solid ${COLORS.border}`, padding: "6px 0" }}>
+                <span style={{ color: COLORS.text, fontWeight: 700 }}>{r.name}</span>
                 <span>{fmtDateTime(r.sentAt)} · {r.manual ? "sent by you" : "automatic"}</span>
               </div>
             ))}
