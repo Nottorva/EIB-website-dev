@@ -31,6 +31,30 @@ export function TextInput({ item, payload, onChange }) {
   );
 }
 
+// One table cell that wraps its text and grows taller as the answer grows.
+// An invisible copy of the text sits in the same grid slot and sets the
+// height, so the box follows the text at any width without measuring.
+// Answers stay one line of text (Enter and pasted line breaks become spaces).
+function GrowingCell({ value, onChange, style }) {
+  const shared = { ...style, gridArea: "1 / 1", fontFamily: "inherit", lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: 0 };
+  return (
+    <div style={{ display: "grid", minWidth: style.minWidth }}>
+      <div aria-hidden="true" style={{ ...shared, visibility: "hidden" }}>
+        {value + " "}
+      </div>
+      <textarea
+        value={value}
+        rows={1}
+        onChange={(e) => onChange(e.target.value.replace(/\s*[\r\n]+\s*/g, " "))}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.preventDefault();
+        }}
+        style={{ ...shared, resize: "none", overflow: "hidden", display: "block" }}
+      />
+    </div>
+  );
+}
+
 // Columns come from the deliverable. If the deliverable also names rows, the
 // table is fixed-size with a read-only label column; otherwise students add
 // and remove rows themselves.
@@ -73,11 +97,11 @@ export function TableInput({ item, payload, onChange }) {
                 )}
                 {columns.map((_, ci) => (
                   <td key={ci} style={{ borderBottom: `1px solid ${COLORS.border}`, padding: 0 }}>
-                    <input
+                    <GrowingCell
                       value={row[ci] || ""}
-                      onChange={(e) => {
+                      onChange={(value) => {
                         const next = rows.map((r) => [...r]);
-                        next[ri][ci] = e.target.value;
+                        next[ri][ci] = value;
                         commit(next);
                       }}
                       style={cellStyle}
